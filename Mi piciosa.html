@@ -1,0 +1,255 @@
+
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para mi bebé Piciosa❤️</title>
+
+<style>
+
+body{
+    margin:0;
+    background:black;
+    color:#ff3366;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    font-family:Consolas, monospace;
+    overflow:hidden;
+}
+
+/* ❤️ CORAZÓN */
+#corazon{
+    white-space:pre;
+    font-size:8px;
+    line-height:8px;
+}
+
+/* 💓 LATIDO */
+@keyframes latido {
+    0%   { transform: scale(1); }
+    15%  { transform: scale(1.15); }
+    30%  { transform: scale(1); }
+    45%  { transform: scale(1.10); }
+    60%  { transform: scale(1); }
+    100% { transform: scale(1); }
+}
+
+.latir{
+    animation: latido 1s infinite;
+}
+
+/* 📸 FOTOS */
+.foto{
+    position:absolute;
+    width:170px;
+    height:170px;
+    object-fit:cover;
+    border-radius:20px;
+    border:4px solid #ff3366;
+    box-shadow:0 0 20px #ff3366;
+
+    opacity:0;
+    transform:scale(0.5) rotate(-15deg);
+    transition:all 1.5s ease;
+}
+
+.foto.visible{
+    opacity:1;
+    transform:scale(1) rotate(0deg);
+}
+
+/* posiciones */
+#foto1{ top:20px; left:20px; }
+#foto2{ top:20px; right:20px; }
+#foto3{ bottom:20px; left:20px; }
+#foto4{ bottom:20px; right:20px; }
+
+/* 💬 MENSAJE */
+#mensaje{
+    position:absolute;
+    bottom:30px;
+    color:white;
+    font-size:28px;
+    text-shadow:0 0 15px #ff3366;
+    opacity:0;
+    transition:2s;
+}
+
+/* 🌸 FLORES */
+.flor{
+    position:absolute;
+    font-size:22px;
+    pointer-events:none;
+    z-index:999;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- 🎧 MÚSICA -->
+<audio id="musica">
+    <source src="cancion1.mp3" type="audio/mpeg">
+</audio>
+
+<!-- 📸 FOTOS -->
+<img src="foto1.jpeg" class="foto" id="foto1">
+<img src="foto2.jpeg" class="foto" id="foto2">
+<img src="foto3.jpeg" class="foto" id="foto3">
+<img src="foto4.jpeg" class="foto" id="foto4">
+
+<!-- ❤️ CORAZÓN -->
+<pre id="corazon"></pre>
+
+<!-- 💬 MENSAJE -->
+<div id="mensaje">Te amo muchísimo, feliz mes amor ❤️</div>
+
+<script>
+
+const musica = document.getElementById("musica");
+musica.volume = 0.3;
+
+let iniciado = false;
+
+// 🎧 iniciar con click
+document.addEventListener("click", () => {
+    if(!iniciado){
+        musica.currentTime = 4;
+        musica.play();
+        iniciado = true;
+    }
+});
+
+// 🎧 fragmento 4s → 62s
+musica.addEventListener("timeupdate", () => {
+    if(musica.currentTime < 4){
+        musica.currentTime = 4;
+    }
+    if(musica.currentTime > 62){
+        musica.pause();
+    }
+});
+
+const texto = "TE AMO ";
+let indiceTexto = 0;
+let contenido = "";
+
+let puntos = [];
+
+// ❤️ corazón ASCII
+for(let y = 1.3; y > -1.3; y -= 0.05){
+    for(let x = -1.5; x < 1.5; x += 0.025){
+
+        let ecuacion = Math.pow(x*x + y*y - 1, 3)
+                     - x*x*y*y*y;
+
+        puntos.push(ecuacion <= 0);
+    }
+    puntos.push("salto");
+}
+
+let i = 0;
+
+// 🌸 EXPLOSIÓN DE FLORES (DISPERSIÓN TOTAL)
+function explosionFlores(){
+
+    const flores = ["🌸","🌺","🌹","💐","🌷"];
+
+    for(let i = 0; i < 80; i++){
+
+        const flor = document.createElement("div");
+        flor.classList.add("flor");
+
+        flor.innerHTML = flores[Math.floor(Math.random() * flores.length)];
+
+        // centro
+        let x = window.innerWidth / 2;
+        let y = window.innerHeight / 2;
+
+        flor.style.left = x + "px";
+        flor.style.top = y + "px";
+
+        document.body.appendChild(flor);
+
+        // dirección aleatoria por TODA la pantalla
+        let angle = Math.random() * 2 * Math.PI;
+        let distance = Math.random() * 600 + 100;
+
+        let dx = Math.cos(angle) * distance;
+        let dy = Math.sin(angle) * distance;
+
+        flor.animate([
+            { transform: "translate(0px,0px) scale(1)", opacity: 1 },
+            { transform: `translate(${dx}px, ${dy}px) scale(0.5)`, opacity: 0 }
+        ], {
+            duration: 3000 + Math.random() * 2000,
+            easing: "ease-out",
+            fill: "forwards"
+        });
+
+        setTimeout(() => flor.remove(), 5000);
+    }
+}
+
+function dibujar(){
+
+    if(i >= puntos.length){
+
+        document.getElementById("corazon")
+            .classList.add("latir");
+
+        setTimeout(()=>{
+            document.getElementById("mensaje")
+                .style.opacity = "1";
+        },1000);
+
+        setTimeout(()=>{
+            explosionFlores();
+        },1500);
+
+        return;
+    }
+
+    if(puntos[i] === true){
+        contenido += texto[indiceTexto % texto.length];
+        indiceTexto++;
+    }
+    else if(puntos[i] === "salto"){
+        contenido += "\n";
+    }
+    else{
+        contenido += " ";
+    }
+
+    document.getElementById("corazon")
+        .textContent = contenido;
+
+    i++;
+
+    // 📸 fotos progresivas
+    const progreso = i / puntos.length;
+
+    if(progreso > 0.20)
+        document.getElementById("foto1").classList.add("visible");
+
+    if(progreso > 0.40)
+        document.getElementById("foto2").classList.add("visible");
+
+    if(progreso > 0.60)
+        document.getElementById("foto3").classList.add("visible");
+
+    if(progreso > 0.80)
+        document.getElementById("foto4").classList.add("visible");
+
+    setTimeout(dibujar, 1);
+}
+
+dibujar();
+
+</script>
+
+</body>
+</html>
